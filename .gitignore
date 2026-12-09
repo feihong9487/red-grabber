@@ -1,0 +1,7 @@
+build_r4/
+release/
+deployer/build/
+deployer/dist/
+deployer/payload/
+*.spec
+__pycache__/

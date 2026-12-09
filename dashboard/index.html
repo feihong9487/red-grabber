@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>紅色夾取車</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23D3261C' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23D3261C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>:root {
+  --bg: #0F172A; --bg-deep: #020617;
+  --card: rgba(27, 35, 54, 0.72); --card-solid: #1B2336; --muted: #272F42;
+  --border: rgba(148, 163, 184, 0.20); --border-strong: #475569;
+  --fg: #F8FAFC; --fg2: #94A3B8;
+  --accent: #22C55E; --on-accent: #0F172A;
+  --danger: #EF4444; --amber: #F59E0B; --sky: #38BDF8;
+  --ring: #FFFFFF;
+  --font: "Fira Sans", "Microsoft JhengHei UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  --mono: "Fira Code", "Cascadia Mono", Consolas, monospace;
+  --r-lg: 16px; --r-md: 12px; --r-sm: 8px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  min-height: 100dvh; color: var(--fg); font: 15px/1.6 var(--font);
+  background:
+    radial-gradient(900px 520px at 8% -10%, rgba(239, 68, 68, .16), transparent 60%),
+    radial-gradient(800px 600px at 105% 110%, rgba(34, 197, 94, .13), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.ic { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.glass {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg);
+  backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 12px 32px rgba(2, 6, 23, .35);
+}
+
+.top {
+  position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-5); border-radius: 0; border-width: 0 0 1px;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; margin-right: var(--sp-3); white-space: nowrap; }
+.brand svg { width: 28px; height: 28px; }
+.dev {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 16px 6px 12px;
+  border: 1px solid var(--border); border-radius: 999px; background: rgba(15, 23, 42, .55);
+}
+.dev .ic { color: var(--fg2); }
+.dev b { font-weight: 600; }
+.dev span { color: var(--fg2); font-size: 13.5px; white-space: nowrap; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #64748B; flex: none; }
+.dev.ready { border-color: rgba(34, 197, 94, .45); }
+.dev.ready .dot { background: var(--accent); box-shadow: 0 0 0 4px rgba(34, 197, 94, .18), 0 0 12px rgba(34, 197, 94, .7); }
+.dev.ready span { color: #BBF7D0; }
+.dev.busy { border-color: rgba(245, 158, 11, .45); }
+.dev.busy .dot { background: var(--amber); animation: pulse 1s infinite alternate; }
+.dev.warn { border-color: rgba(239, 68, 68, .5); }
+.dev.warn .dot { background: var(--danger); }
+.dev .bar { width: 72px; height: 6px; background: var(--muted); border-radius: 3px; overflow: hidden; display: none; }
+.dev.busy .bar { display: block; }
+.dev .bar i { display: block; height: 100%; width: 0; background: var(--amber); transition: width .3s var(--ease); }
+@keyframes pulse { to { opacity: .35; } }
+.spacer { flex: 1; }
+.run { display: flex; gap: var(--sp-2); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
+  padding: 0 18px; border-radius: var(--r-sm); border: 1px solid var(--border-strong);
+  background: var(--muted); font-weight: 600; transition: background .15s var(--ease), border-color .15s var(--ease), transform .1s var(--ease);
+}
+.btn:hover { background: #334155; }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { background: #4ADE80; }
+.btn.danger { background: transparent; border-color: var(--danger); color: #FCA5A5; }
+.btn.danger:hover { background: rgba(239, 68, 68, .15); }
+.btn.big { width: 100%; min-height: 48px; font-size: 16px; }
+
+#notice { display: none; margin: var(--sp-4) var(--sp-5) 0; padding: var(--sp-3) var(--sp-4); align-items: center; gap: var(--sp-4); border-color: rgba(245, 158, 11, .5); }
+#notice.show { display: flex; }
+#notice.err { border-color: rgba(239, 68, 68, .6); }
+#notice p { margin: 0; flex: 1; }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: var(--sp-5); padding: var(--sp-5); max-width: 1720px; margin: 0 auto; align-items: start; }
+@media (max-width: 1150px) { main { grid-template-columns: 1fr; } .top { flex-wrap: wrap; } }
+@media (max-width: 640px) { main { padding: var(--sp-3); } .top { padding: var(--sp-3); } .run { width: 100%; } .run .btn { flex: 1; } }
+
+.viewhead { display: flex; align-items: center; gap: var(--sp-1); padding: var(--sp-3) var(--sp-3) 0; flex-wrap: wrap; }
+.tab { border: 0; background: none; min-height: 40px; padding: 0 16px; border-radius: var(--r-sm); color: var(--fg2); font-weight: 600; transition: background .15s, color .15s; }
+.tab:hover { color: var(--fg); background: rgba(148, 163, 184, .1); }
+.tab[aria-selected="true"] { background: var(--fg); color: var(--bg); }
+.live { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--fg2); font: 500 13px var(--mono); }
+.live .dot { width: 8px; height: 8px; }
+.live.on .dot { background: var(--danger); box-shadow: 0 0 10px rgba(239, 68, 68, .9); }
+.live.stale { color: var(--amber); }
+.finder { position: relative; margin: var(--sp-3) auto 0; width: min(calc(100% - 24px), calc((100dvh - 300px) * 4 / 3)); min-width: 300px; aspect-ratio: 4 / 3; background: var(--bg-deep); border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--border); }
+.finder canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#cv { cursor: crosshair; touch-action: none; }
+#cvHue { display: none; }
+.finder.hue #cvHue { display: block; }
+.finder.hue #cv, .finder.hue .corner { display: none; }
+.corner { position: absolute; width: 24px; height: 24px; border: 2px solid rgba(248, 250, 252, .5); pointer-events: none; }
+.corner.tl { left: 12px; top: 12px; border-right: 0; border-bottom: 0; border-top-left-radius: 6px; }
+.corner.tr { right: 12px; top: 12px; border-left: 0; border-bottom: 0; border-top-right-radius: 6px; }
+.corner.bl { left: 12px; bottom: 12px; border-right: 0; border-top: 0; border-bottom-left-radius: 6px; }
+.corner.br { right: 12px; bottom: 12px; border-left: 0; border-top: 0; border-bottom-right-radius: 6px; }
+#empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); padding: var(--sp-6); text-align: center; }
+#empty .big { width: 64px; height: 64px; padding: 16px; border-radius: 50%; background: var(--muted); color: var(--fg2); stroke-width: 1.75; }
+#empty h2 { margin: 0; font-size: 24px; font-weight: 700; }
+#empty p { margin: 0; color: var(--fg2); max-width: 30em; }
+#empty .prog { width: 280px; height: 8px; background: var(--muted); border-radius: 4px; overflow: hidden; display: none; }
+#empty .prog i { display: block; height: 100%; width: 0; background: var(--amber); transition: width .3s var(--ease); }
+
+.verdict { display: flex; align-items: stretch; margin: var(--sp-3); border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--border); background: rgba(15, 23, 42, .6); }
+.verdict .say { flex: 1; display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-5); border-left: 6px solid #475569; transition: border-color .2s var(--ease), background .2s var(--ease); }
+.verdict .say .ic { width: 30px; height: 30px; color: var(--fg2); }
+.verdict .say strong { display: block; font-size: 24px; line-height: 1.25; }
+.verdict .say small { display: block; color: var(--fg2); font-size: 14px; }
+.verdict.grab .say { border-color: var(--accent); background: rgba(34, 197, 94, .12); }
+.verdict.grab .say .ic { color: var(--accent); }
+.verdict.arrived .say { border-color: var(--amber); background: rgba(245, 158, 11, .12); }
+.verdict.arrived .say .ic { color: var(--amber); }
+.verdict.approach .say { border-color: var(--sky); background: rgba(56, 189, 248, .10); }
+.verdict.approach .say .ic { color: var(--sky); }
+.nums { display: grid; grid-template-columns: repeat(4, 96px); }
+.nums div { padding: var(--sp-3) var(--sp-3); border-left: 1px solid var(--border); }
+.nums .k { font-size: 12.5px; color: var(--fg2); }
+.nums .v { font: 600 24px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .verdict { flex-direction: column; } .nums { grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--border); } .nums div:first-child { border-left: 0; } }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0 var(--sp-4) var(--sp-4); color: var(--fg2); font-size: 13px; }
+.legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+
+.steps { display: flex; flex-direction: column; gap: var(--sp-4); }
+.step { padding: var(--sp-4) var(--sp-5) var(--sp-5); }
+.step h3 { display: flex; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-1); font-size: 18px; }
+.step h3 .n { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border-strong); display: grid; place-items: center; font: 600 15px var(--mono); color: var(--fg2); }
+.step.done h3 .n { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.step .lead { margin: 0 0 var(--sp-3) 42px; color: var(--fg2); font-size: 14px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--r-md); background: rgba(15, 23, 42, .7); border: 1px solid var(--border); }
+.seg button { border: 0; background: transparent; min-height: 42px; border-radius: var(--r-sm); font-weight: 600; color: var(--fg2); display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background .15s, color .15s; }
+.seg button[aria-pressed="true"].pos { background: var(--danger); color: #fff; }
+.seg button[aria-pressed="true"].neg { background: var(--fg); color: var(--bg); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--sp-3); min-height: 28px; align-items: center; }
+.chip { font-size: 13px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--fg2); }
+.chip.pos { border-color: rgba(239, 68, 68, .7); color: #FCA5A5; }
+.chip.empty { border: 0; padding-left: 0; }
+.links { display: flex; gap: var(--sp-2); margin-top: var(--sp-2); }
+.link { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; min-height: 36px; padding: 0 10px; border-radius: var(--r-sm); color: var(--fg2); font-size: 14px; }
+.link:hover { background: rgba(148, 163, 184, .1); color: var(--fg); }
+.link.danger:hover { color: #FCA5A5; }
+.link .ic { width: 16px; height: 16px; }
+.result { margin-top: var(--sp-3); padding: var(--sp-3); border-radius: var(--r-sm); background: rgba(34, 197, 94, .10); border: 1px solid rgba(34, 197, 94, .3); font-size: 14px; }
+.result b { font: 600 15px var(--mono); }
+.result.warn { background: rgba(245, 158, 11, .10); border-color: rgba(245, 158, 11, .4); }
+.checks { margin: 0 0 var(--sp-4); }
+.check { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: var(--sp-2); padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14.5px; }
+.check:last-child { border-bottom: 0; }
+.check .mk { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border-strong); display: grid; place-items: center; }
+.check.ok .mk { background: var(--accent); border-color: var(--accent); }
+.check.ok .mk::after { content: ""; width: 5px; height: 9px; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+.check b { font: 500 14px var(--mono); color: var(--fg2); font-variant-numeric: tabular-nums; }
+.check.ok b { color: #BBF7D0; }
+
+details.more summary { cursor: pointer; min-height: 52px; padding: 0 var(--sp-5); font-weight: 600; list-style: none; display: flex; align-items: center; gap: var(--sp-2); }
+details.more summary::-webkit-details-marker { display: none; }
+details.more summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; border: solid var(--fg2); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s var(--ease); }
+details.more[open] summary::after { transform: rotate(-135deg); }
+details.more .body { padding: 0 var(--sp-5) var(--sp-5); }
+.sliders { display: grid; grid-template-columns: 1fr 120px 70px; gap: 8px 10px; align-items: center; font-size: 14px; color: #CBD5E1; }
+.sliders input[type=range] { width: 100%; accent-color: var(--accent); }
+.sliders input[type=number] { width: 100%; min-height: 32px; padding: 2px 8px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--bg-deep); font: 500 14px var(--mono); }
+.sub { margin: var(--sp-4) 0 var(--sp-2); font-weight: 600; font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+#log { margin: 0; max-height: 240px; overflow: auto; font: 12.5px/1.6 var(--mono); white-space: pre-wrap; color: #CBD5E1; }
+#log .ok { color: #86EFAC; } #log .err { color: #FCA5A5; } #log .warn { color: #FCD34D; }
+textarea { width: 100%; height: 120px; margin-top: var(--sp-2); border: 1px solid var(--border-strong); border-radius: var(--r-sm); padding: var(--sp-2); background: var(--bg-deep); color: var(--fg); font: 13px var(--mono); }
+
+#toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 8px); padding: 12px 20px; border-radius: var(--r-md); background: var(--fg); color: var(--bg); font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s var(--ease), transform .2s var(--ease); z-index: 40; box-shadow: 0 12px 32px rgba(2, 6, 23, .5); }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#offline { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; text-align: center; padding: var(--sp-6); background: rgba(2, 6, 23, .85); backdrop-filter: blur(8px); }
+#offline.show { display: flex; }
+#offline h2 { font-size: 26px; margin: 0 0 8px; }
+#offline p { color: var(--fg2); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><path d="M3 3l18 18"/></symbol>
+  <symbol id="i-align" viewBox="0 0 24 24"><path d="M12 2v20M5 9l-3 3 3 3M19 9l3 3-3 3"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><path d="M6 3v6a6 6 0 0 0 12 0V3"/><path d="M6 21h12"/></symbol>
+  <symbol id="i-slider" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+</svg>
+
+<header class="top glass">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#D3261C" stroke-width="4"/><circle cx="16" cy="16" r="5" fill="#D3261C"/></svg>
+    紅色夾取車
+  </div>
+  <div class="dev" id="devCam"><i class="dot"></i><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg><b>相機</b><span id="devCamTxt">偵測中</span><div class="bar"><i></i></div></div>
+  <div class="dev" id="devR4"><i class="dot"></i><svg class="ic" aria-hidden="true"><use href="#i-cpu"/></svg><b>R4</b><span id="devR4Txt">偵測中</span><div class="bar"><i></i></div></div>
+  <div class="spacer"></div>
+  <div class="run">
+    <button class="btn danger" id="btnStop" disabled><svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg>停止</button>
+    <button class="btn primary" id="btnStart" disabled><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>開始找紅色</button>
+  </div>
+</header>
+
+<div id="notice" class="glass" role="status"><p id="noticeTxt"></p><button class="btn primary" id="noticeBtn"></button></div>
+
+<main>
+  <section class="glass">
+    <div class="viewhead" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-view="img">相機畫面</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="bin">黑白判定</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="hue">色相分布</button>
+      <span class="live" id="meta"><i class="dot"></i><span id="metaTxt">離線</span></span>
+    </div>
+    <div class="finder" id="finder">
+      <canvas id="cv" width="640" height="480"></canvas>
+      <canvas id="cvHue" width="800" height="600"></canvas>
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <div id="empty">
+        <svg class="ic big" aria-hidden="true"><use href="#i-plug"/></svg>
+        <h2 id="emptyH">正在啟動…</h2>
+        <p id="emptyP"></p>
+        <div class="prog"><i></i></div>
+        <button class="btn primary" id="emptyBtn" hidden></button>
+      </div>
+    </div>
+    <div class="verdict" id="verdict">
+      <div class="say"><svg class="ic" aria-hidden="true"><use id="sayIc" href="#i-eye-off"/></svg><div><strong id="say">還沒有畫面</strong><small id="sayWhy">接上相機後會自動顯示</small></div></div>
+      <div class="nums">
+        <div><div class="k">寬度</div><div class="v" id="sW">–</div></div>
+        <div><div class="k">下緣</div><div class="v" id="sB">–</div></div>
+        <div><div class="k">偏差</div><div class="v" id="sE">–</div></div>
+        <div><div class="k">像素</div><div class="v" id="sP">–</div></div>
+      </div>
+    </div>
+    <div class="legend" id="legend">
+      <span><i style="background:var(--accent)"></i>這個位置會夾</span>
+      <span><i style="background:var(--amber)"></i>距離到了，還沒對準</span>
+      <span><i style="background:var(--sky)"></i>還沒到</span>
+      <span><i style="background:#F2B705"></i>夾取寬度</span>
+      <span><i style="background:var(--danger)"></i>下緣門檻</span>
+      <span><i style="background:rgba(248,250,252,.45)"></i>對準範圍</span>
+    </div>
+  </section>
+
+  <aside class="steps">
+    <section class="glass step" id="step1">
+      <h3><span class="n">1</span>教它認紅色</h3>
+      <p class="lead">在相機畫面上拖曳框選。先框要抓的紅色東西，再框被誤認的東西（手、木頭、橘色零件）。</p>
+      <div class="seg" role="group" aria-label="框選代表">
+        <button class="pos" id="modePos" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>框的是紅色</button>
+        <button class="neg" id="modeNeg" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-eye-off"/></svg>框的不是紅色</button>
+      </div>
+      <div class="chips" id="tagList"></div>
+      <div class="links"><button class="link" id="tagUndo"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>復原上一個</button><button class="link danger" id="tagClear"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>全部清除</button></div>
+      <div class="result" id="tagResult" hidden></div>
+    </section>
+
+    <section class="glass step" id="step2">
+      <h3><span class="n">2</span>設定夾取點</h3>
+      <p class="lead">按「停止」讓車停住，把紅色東西放到夾爪剛好夾得到的地方，再按下面的按鈕。</p>
+      <div class="checks">
+        <div class="check" id="cW"><i class="mk"></i><span>夠近：寬度達到</span><b id="tW">–</b></div>
+        <div class="check" id="cB"><i class="mk"></i><span>或 夠低：下緣達到</span><b id="tB">–</b></div>
+        <div class="check" id="cA"><i class="mk"></i><span>而且 對準中間</span><b id="tA">–</b></div>
+      </div>
+      <button class="btn primary big" id="btnHere"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>用現在的位置當夾取點</button>
+    </section>
+
+    <section class="glass step" id="step3">
+      <h3><span class="n">3</span>存到機器人</h3>
+      <p class="lead">把紅色設定和夾取點存進相機與 R4。拔掉電源也不會消失。</p>
+      <button class="btn primary big" id="btnSave"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>存到機器人</button>
+    </section>
+
+    <details class="glass more">
+      <summary><svg class="ic" aria-hidden="true"><use href="#i-grip"/></svg>夾爪測試</summary>
+      <div class="body row">
+        <button class="btn" id="btnGrip1">夾緊</button>
+        <button class="btn" id="btnGrip0">張開</button>
+        <button class="btn" id="btnRelease">放開並倒車</button>
+      </div>
+    </details>
+
+    <details class="glass more">
+      <summary><svg class="ic" aria-hidden="true"><use href="#i-slider"/></svg>進階參數</summary>
+      <div class="body">
+        <div class="sliders" id="slR4"></div>
+        <div class="sub">紅色範圍（LAB）</div>
+        <div class="sliders" id="slCam"></div>
+        <div class="sub">框選計算</div>
+        <div class="sliders">
+          <label for="tagMargin">外擴餘裕</label><input type="range" id="tagMargin" min="0" max="20" step="1" value="4"><input type="number" id="tagMarginN" min="0" max="20" value="4">
+          <label for="tagTrim">去掉極端值 %</label><input type="range" id="tagTrim" min="0" max="20" step="1" value="3"><input type="number" id="tagTrimN" min="0" max="20" value="3">
+        </div>
+        <div class="row" style="margin-top:14px"><button class="btn" id="btnFactory">R4 參數恢復預設</button></div>
+      </div>
+    </details>
+
+    <details class="glass more">
+      <summary><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>紀錄</summary>
+      <div class="body"><pre id="log"></pre></div>
+    </details>
+
+    <details class="glass more">
+      <summary><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg>給程式設計者：匯出設定</summary>
+      <div class="body">
+        <div class="row"><button class="btn" id="btnExport">產生設定文字</button><button class="btn" id="btnCopy">複製</button></div>
+        <textarea id="export" readonly aria-label="設定文字"></textarea>
+      </div>
+    </details>
+  </aside>
+</main>
+
+<div id="toast" role="status"></div>
+<div id="offline"><div><h2>控制台已關閉</h2><p>請再點一次桌面上的「紅色夾取車」。</p></div></div>
+
+<script>
+"use strict";
+const IMG_W = 320, IMG_H = 240;
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const R4_PARAMS = [
+  ["GRAB_W",        "夾取寬度",            0, 320, 1],
+  ["GRAB_BOTTOM_Y", "下緣門檻（241＝不用）", 0, 241, 1],
+  ["GRAB_ALIGN_PX", "對準範圍 ±",           0, 160, 1],
+  ["FINAL_PUSH_DEG","最後前推（度）",        0, 720, 5],
+  ["FINAL_SPEED",   "前推力道",             0, 100, 1],
+  ["BACKOFF_DEG",   "放開後倒車（度）",      0, 1080, 10],
+  ["GRIP_OPEN",     "夾爪張開角度",          0, 180, 1],
+  ["GRIP_CLOSE",    "夾爪夾緊角度",          0, 180, 1],
+  ["SEARCH_SPEED",  "原地找的轉速",          0, 100, 1],
+  ["SEEN_FRAMES",   "連續看到幾次才算",      1, 10, 1],
+  ["APPROACH_FAST", "接近速度（遠）",        0, 100, 1],
+  ["APPROACH_SLOW", "接近速度（近）",        0, 100, 1],
+  ["KP_STEER",      "轉向靈敏度",            0, 1, 0.01],
+  ["MAX_STEER",     "轉向上限",              0, 100, 1],
+];
+const CAM_PARAMS = [
+  ["L1","亮度 L 最小",0,100,1],["L2","亮度 L 最大",0,100,1],
+  ["A1","A 最小",-128,127,1],["A2","A 最大",-128,127,1],
+  ["B1","B 最小",-128,127,1],["B2","B 最大",-128,127,1],
+];
+const R4_KEYS = new Set(R4_PARAMS.map(p => p[0]));
+
+const P = {};
+const TH = { L1:20, L2:100, A1:25, A2:127, B1:5, B2:127 };
+let tel = null, camVals = null, camValsAt = 0, frameBitmap = null;
+let st = null;
+let view = "img";
+
+let toastT = 0;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
+function addLog(e) {
+  const el = $("log"), line = document.createElement("div");
+  line.className = e.kind || ""; line.textContent = e.t + "  " + e.msg;
+  el.prepend(line); while (el.childNodes.length > 200) el.lastChild.remove();
+  if (e.kind === "ok" || e.kind === "err") toast(e.msg);
+}
+function post(path, body) {
+  return fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+    .then(r => r.ok ? r : r.json().then(j => { throw new Error(j.err || "失敗"); }));
+}
+const r4Send = cmd => post("/api/r4", { cmd }).catch(e => toast(e.message + "，這個動作需要接上 R4"));
+const camSend = cmd => post("/api/cam", { cmd }).catch(e => toast(e.message));
+const camSendTh = () => camSend(`T,${TH.L1},${TH.L2},${TH.A1},${TH.A2},${TH.B1},${TH.B2}`);
+
+function buildSliders(el, defs, store, onChange) {
+  for (const [key, label, min, max, step] of defs) {
+    const lab = document.createElement("label"); lab.textContent = label; lab.htmlFor = "r_" + key;
+    const rng = Object.assign(document.createElement("input"), { type:"range", min, max, step, id: "r_" + key });
+    const num = Object.assign(document.createElement("input"), { type:"number", min, max, step, id: "n_" + key });
+    num.setAttribute("aria-label", label);
+    let timer = null;
+    const commit = v => { store[key] = Number(v); rng.value = v; num.value = v;
+      clearTimeout(timer); timer = setTimeout(() => onChange(key, Number(v)), 150); };
+    rng.oninput = () => commit(rng.value);
+    num.onchange = () => commit(num.value);
+    el.append(lab, rng, num);
+  }
+}
+function setSlider(key, v) {
+  const r = $("r_" + key), n = $("n_" + key);
+  if (r && document.activeElement !== r) r.value = v;
+  if (n && document.activeElement !== n) n.value = v;
+}
+buildSliders($("slR4"), R4_PARAMS, P, (k, v) => r4Send(`SET ${k} ${v}`));
+buildSliders($("slCam"), CAM_PARAMS, TH, () => { camSendTh(); render(); });
+for (const k in TH) setSlider(k, TH[k]);
+for (const [a, b] of [["tagMargin", "tagMarginN"], ["tagTrim", "tagTrimN"]]) {
+  $(a).oninput = () => { $(b).value = $(a).value; recompute(); };
+  $(b).onchange = () => { $(a).value = $(b).value; recompute(); };
+}
+
+const DEV_TXT = { none: "未接上", checking: "連線中…", flashing: "寫入程式", ready: "已連線", unknown: "需要寫入程式", replug: "請拔插", error: "有問題" };
+let logSince = 0, failN = 0, lastParams = "", lastThId = -1;
+function devPill(id, d, extra) {
+  const el = $(id);
+  el.className = "dev " + ({ ready: "ready", checking: "busy", flashing: "busy", unknown: "warn", replug: "warn", error: "warn" }[d.state] || "");
+  $(id + "Txt").textContent = d.state === "flashing" ? `寫入程式 ${d.progress ?? 0}%` : DEV_TXT[d.state] + (d.state === "ready" && extra ? "　" + extra : "");
+  el.querySelector(".bar i").style.width = (d.progress ?? 0) + "%";
+}
+async function poll() {
+  try {
+    const r = await fetch("/api/state?since=" + logSince);
+    st = await r.json(); failN = 0; $("offline").classList.remove("show");
+    for (const e of st.logs) { addLog(e); logSince = e.id; }
+    applyState();
+  } catch (e) {
+    if (++failN > 6) $("offline").classList.add("show");
+  }
+  setTimeout(poll, 300);
+}
+function applyState() {
+  const r4 = st.r4, cam = st.cam;
+  devPill("devCam", cam, cam.fps ? cam.fps.toFixed(0) + " fps" : "");
+  devPill("devR4", r4, r4.tel ? stateZh(r4.tel.state) : "");
+  const r4ok = r4.state === "ready";
+  $("btnStart").disabled = $("btnStop").disabled = !r4ok;
+  tel = r4ok ? r4.tel : null;
+  const ps = JSON.stringify(r4.params || {});
+  if (ps !== lastParams) {
+    lastParams = ps;
+    for (const [k, v] of Object.entries(r4.params || {})) if (R4_KEYS.has(k)) { P[k] = v; setSlider(k, v); }
+  }
+  if (cam.th && cam.th_id !== lastThId) {
+    lastThId = cam.th_id;
+    if (!tags.length) { ["L1","L2","A1","A2","B1","B2"].forEach((k, j) => { TH[k] = cam.th[j]; setSlider(k, cam.th[j]); }); render(); }
+  }
+
+  const need = [["cam", cam], ["r4", r4]].find(([, d]) => ["unknown", "replug", "error"].includes(d.state));
+  const nt = $("notice");
+  if (need) {
+    const [key, d] = need, who = key === "cam" ? "相機" : "R4";
+    nt.className = "show" + (d.state === "error" ? " err" : "");
+    $("noticeTxt").textContent = d.state === "unknown"
+      ? `${d.msg}。要把夾取車程式寫進這${key === "cam" ? "顆相機" : "片 R4"}嗎？原本的程式會被取代。`
+      : d.state === "replug" ? d.msg : `${who}：${d.msg}。會自動重試。`;
+    const b = $("noticeBtn");
+    b.hidden = d.state !== "unknown";
+    b.textContent = "寫入夾取車程式";
+    b.onclick = () => post("/api/flash", { target: key });
+  } else nt.className = "";
+  if (cam.state !== "ready" && frameBitmap) { frameBitmap.close(); frameBitmap = null; pix565 = null; camVals = null; }
+  updateEmpty(cam);
+  updateReadout();
+}
+function stateZh(s) {
+  return { WAIT_START: "待命", SEARCH: "找紅色中", APPROACH: "接近中", FINAL_PUSH: "前推", GRAB: "夾取", HOLD: "夾住了" }[s] || s;
+}
+function updateEmpty(cam) {
+  const box = $("empty"), show = !frameBitmap;
+  box.style.display = show ? "flex" : "none";
+  if (!show) return;
+  const prog = box.querySelector(".prog"), btn = $("emptyBtn");
+  prog.style.display = cam.state === "flashing" ? "block" : "none";
+  prog.querySelector("i").style.width = (cam.progress ?? 0) + "%";
+  btn.hidden = cam.state !== "unknown";
+  const txt = {
+    none:     ["把相機接到電腦", "用 USB 線接上 OpenMV。接上後會自動連線，不用按任何按鈕。"],
+    checking: ["正在連線相機…", cam.msg || ""],
+    flashing: ["正在把程式寫進相機", "大約 20 秒，請不要拔掉 USB 線。"],
+    unknown:  ["這顆相機裡是別的程式", "按下面的按鈕，把夾取車程式寫進相機。"],
+    replug:   ["請把相機的 USB 線拔掉，再插回去", "插回去後會自動繼續。"],
+    error:    ["相機有問題", (cam.msg || "") + "　會自動重試。"],
+    ready:    ["等待畫面…", ""],
+  }[cam.state] || ["", ""];
+  $("emptyH").textContent = txt[0]; $("emptyP").textContent = txt[1];
+  btn.textContent = "寫入夾取車程式"; btn.onclick = () => post("/api/flash", { target: "cam" });
+}
+
+let frameId = 0, frames = 0, fpsT = performance.now(), lastFrameAt = 0;
+async function frameLoop() {
+  for (;;) {
+    try {
+      const r = await fetch("/api/frame?after=" + frameId);
+      if (r.status === 200) {
+        frameId = +r.headers.get("X-Id");
+        camVals = r.headers.get("X-Vals").split(",").map(Number); camValsAt = performance.now();
+        const bm = await createImageBitmap(await r.blob());
+        if (frameBitmap) frameBitmap.close();
+        frameBitmap = bm; frames++; lastFrameAt = performance.now();
+        grabPixels(); updateReadout(); render();
+        if (st) updateEmpty(st.cam);
+      } else if (r.status !== 204) await sleep(500);
+    } catch (e) { await sleep(1000); }
+  }
+}
+setInterval(() => {
+  const now = performance.now(), fps = frames * 1000 / (now - fpsT); frames = 0; fpsT = now;
+  const live = frameBitmap && performance.now() - lastFrameAt < 1500, m = $("meta");
+  m.className = "live" + (live ? " on" : frameBitmap ? " stale" : "");
+  $("metaTxt").textContent = live ? (view === "bin" ? binTxt + "　" : "") + "即時 " + fps.toFixed(0) + " fps"
+    : frameBitmap ? "畫面停住了 " + ((performance.now() - lastFrameAt) / 1000).toFixed(0) + " 秒" : "離線";
+}, 1000);
+
+function current() {
+  if (camVals && performance.now() - camValsAt < 800) {
+    const [found, x, y, w, h, pix] = camVals;
+    return { found: !!(found & 1), x, y, w, h, pix, bottom: y + Math.floor(h / 2), err: x - IMG_W / 2 };
+  }
+  if (tel && tel.fresh) return { found: tel.found, x: tel.x, y: tel.y, w: tel.w, h: tel.h, pix: null, bottom: tel.bottom, err: tel.err };
+  return null;
+}
+function judge(c) {
+  const okW = c.found && P.GRAB_W != null && c.w >= P.GRAB_W;
+  const okB = c.found && P.GRAB_BOTTOM_Y != null && c.bottom >= P.GRAB_BOTTOM_Y;
+  const okA = c.found && P.GRAB_ALIGN_PX != null && Math.abs(c.err) <= P.GRAB_ALIGN_PX;
+  return { okW, okB, okA, arrived: okW || okB, grab: (okW || okB) && okA };
+}
+function setCheck(id, tid, ok, text) { $(id).className = "check" + (ok ? " ok" : ""); $(tid).textContent = text; }
+function updateReadout() {
+  const c = current(), haveP = P.GRAB_W != null;
+  const vd = $("verdict");
+  if (!c) {
+    vd.className = "verdict"; $("sayIc").setAttribute("href", "#i-eye-off");
+    $("say").textContent = "還沒有畫面"; $("sayWhy").textContent = "接上相機後會自動顯示";
+    for (const id of ["sW", "sB", "sE", "sP"]) $(id).textContent = "–";
+    for (const [a, b] of [["cW", "tW"], ["cB", "tB"], ["cA", "tA"]]) setCheck(a, b, false, haveP ? "–" : "接上 R4");
+    return;
+  }
+  $("sW").textContent = c.found ? c.w : "–";
+  $("sB").textContent = c.found ? c.bottom : "–";
+  $("sE").textContent = c.found ? (c.err > 0 ? "+" : "") + c.err : "–";
+  $("sP").textContent = c.found && c.pix != null ? c.pix : "–";
+  const j = judge(c);
+  const fmt = (a, b) => haveP ? `${a} / ${b}` : "接上 R4";
+  setCheck("cW", "tW", j.okW, c.found ? fmt(c.w, P.GRAB_W) : "沒看到");
+  setCheck("cB", "tB", j.okB, c.found ? fmt(c.bottom, P.GRAB_BOTTOM_Y > 240 ? "不用" : P.GRAB_BOTTOM_Y) : "沒看到");
+  setCheck("cA", "tA", j.okA, c.found ? fmt("±" + Math.abs(c.err), P.GRAB_ALIGN_PX) : "沒看到");
+  let cls = "", say = "沒看到紅色", why = "畫面裡沒有符合紅色範圍的東西";
+  if (c.found && !haveP) { say = "看到紅色了"; why = "接上 R4 才能判斷會不會夾"; }
+  else if (c.found && j.grab) { cls = "grab"; say = "這個位置會夾"; why = "距離和方向都到了"; }
+  else if (c.found && j.arrived) { cls = "arrived"; say = "距離到了，還沒對準"; why = "會先轉向對準中間再夾"; }
+  else if (c.found) { cls = "approach"; say = "還沒到"; why = "車子會繼續往前開"; }
+  vd.className = "verdict " + cls;
+  $("sayIc").setAttribute("href", { grab: "#i-check", arrived: "#i-align", approach: "#i-move" }[cls] || "#i-eye-off");
+  $("say").textContent = say; $("sayWhy").textContent = why;
+}
+
+const LUT_L = new Int8Array(65536), LUT_A = new Int8Array(65536), LUT_B = new Int8Array(65536);
+(function buildLut() {
+  const lin = c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const f = t => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  for (let v = 0; v < 65536; v++) {
+    const r = lin(((v >> 11) & 31) / 31), gg = lin(((v >> 5) & 63) / 63), b = lin((v & 31) / 31);
+    const x = (r * 0.4124 + gg * 0.3576 + b * 0.1805) / 0.95047;
+    const y = (r * 0.2126 + gg * 0.7152 + b * 0.0722);
+    const z = (r * 0.0193 + gg * 0.1192 + b * 0.9505) / 1.08883;
+    const fx = f(x), fy = f(y), fz = f(z);
+    LUT_L[v] = Math.round(116 * fy - 16);
+    LUT_A[v] = Math.max(-128, Math.min(127, Math.round(500 * (fx - fy))));
+    LUT_B[v] = Math.max(-128, Math.min(127, Math.round(200 * (fy - fz))));
+  }
+})();
+const work = document.createElement("canvas"); work.width = IMG_W; work.height = IMG_H;
+const wg = work.getContext("2d", { willReadFrequently: true });
+let pix565 = null;
+function grabPixels() {
+  if (!frameBitmap) return;
+  wg.drawImage(frameBitmap, 0, 0, IMG_W, IMG_H);
+  const d = wg.getImageData(0, 0, IMG_W, IMG_H).data;
+  if (!pix565) pix565 = new Uint16Array(IMG_W * IMG_H);
+  for (let i = 0, j = 0; i < pix565.length; i++, j += 4)
+    pix565[i] = ((d[j] >> 3) << 11) | ((d[j + 1] >> 2) << 5) | (d[j + 2] >> 3);
+}
+function inTh(v) {
+  const L = LUT_L[v], A = LUT_A[v], B = LUT_B[v];
+  return L >= TH.L1 && L <= TH.L2 && A >= TH.A1 && A <= TH.A2 && B >= TH.B1 && B <= TH.B2;
+}
+function hueOf(v) {
+  const r = ((v >> 11) & 31) / 31, gg = ((v >> 5) & 63) / 63, b = (v & 31) / 31;
+  const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), d = mx - mn;
+  if (mx < 0.08 || d / mx < 0.15) return -1;
+  let h = mx === r ? ((gg - b) / d) % 6 : mx === gg ? (b - r) / d + 2 : (r - gg) / d + 4;
+  h *= 60; if (h < 0) h += 360; return Math.floor(h) % 360;
+}
+
+const cv = $("cv"), g = cv.getContext("2d");
+const binCv = document.createElement("canvas"); binCv.width = IMG_W; binCv.height = IMG_H;
+const bg = binCv.getContext("2d"), binImg = bg.createImageData(IMG_W, IMG_H);
+let binTxt = "";
+function render() {
+  if (view === "hue") { drawHue(); return; }
+  const s = cv.width / IMG_W;
+  g.fillStyle = "#020617"; g.fillRect(0, 0, cv.width, cv.height);
+  if (!frameBitmap) return;
+  if (view === "bin" && pix565) {
+    const o = binImg.data; let n = 0;
+    for (let i = 0, j = 0; i < pix565.length; i++, j += 4) {
+      const on = inTh(pix565[i]); if (on) n++;
+      o[j] = on ? 255 : 2; o[j + 1] = on ? 255 : 6; o[j + 2] = on ? 255 : 23; o[j + 3] = 255;
+    }
+    bg.putImageData(binImg, 0, 0);
+    g.imageSmoothingEnabled = false; g.drawImage(binCv, 0, 0, cv.width, cv.height); g.imageSmoothingEnabled = true;
+    binTxt = "白色＝判定為紅色　" + (100 * n / pix565.length).toFixed(1) + "%";
+  } else {
+    g.drawImage(frameBitmap, 0, 0, cv.width, cv.height);
+    overlays(s);
+  }
+  for (const t of tags) {
+    g.strokeStyle = t.pos ? "#FF5A4E" : "#FFFFFF"; g.lineWidth = 2; g.setLineDash([5, 4]);
+    g.strokeRect(t.x0 * s, t.y0 * s, (t.x1 - t.x0) * s, (t.y1 - t.y0) * s);
+  }
+  g.setLineDash([]);
+  if (dragA && dragB) {
+    g.strokeStyle = tagPos ? "#FF5A4E" : "#FFFFFF"; g.lineWidth = 2.5;
+    g.strokeRect(Math.min(dragA.x, dragB.x) * s, Math.min(dragA.y, dragB.y) * s, Math.abs(dragB.x - dragA.x) * s, Math.abs(dragB.y - dragA.y) * s);
+  }
+}
+function overlays(s) {
+  if (P.GRAB_ALIGN_PX != null) {
+    g.fillStyle = "rgba(255,255,255,0.10)";
+    g.fillRect((IMG_W / 2 - P.GRAB_ALIGN_PX) * s, 0, 2 * P.GRAB_ALIGN_PX * s, cv.height);
+  }
+  g.strokeStyle = "rgba(255,255,255,0.45)"; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(IMG_W / 2 * s, 0); g.lineTo(IMG_W / 2 * s, cv.height); g.stroke();
+  if (P.GRAB_BOTTOM_Y != null && P.GRAB_BOTTOM_Y <= IMG_H) {
+    g.strokeStyle = "#EF4444"; g.lineWidth = 2; g.setLineDash([10, 7]);
+    g.beginPath(); g.moveTo(0, P.GRAB_BOTTOM_Y * s); g.lineTo(cv.width, P.GRAB_BOTTOM_Y * s); g.stroke(); g.setLineDash([]);
+  }
+  const c = current();
+  if (c && c.found) {
+    const j = judge(c), col = j.grab ? "#22C55E" : j.arrived ? "#F59E0B" : "#38BDF8";
+    g.strokeStyle = col; g.lineWidth = 3;
+    g.strokeRect((c.x - c.w / 2) * s, (c.y - c.h / 2) * s, c.w * s, c.h * s);
+    if (P.GRAB_W != null) {
+      const yb = Math.min(cv.height - 8, (c.bottom + 8) * s), x0 = (c.x - P.GRAB_W / 2) * s, x1 = (c.x + P.GRAB_W / 2) * s;
+      g.strokeStyle = "#F2B705"; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(x0, yb); g.lineTo(x1, yb); g.moveTo(x0, yb - 7); g.lineTo(x0, yb + 7); g.moveTo(x1, yb - 7); g.lineTo(x1, yb + 7); g.stroke();
+    }
+  }
+}
+function drawHue() {
+  const W = cvHue.width, H = cvHue.height, pad = 40, plotH = H - 70, bw = (W - 2 * pad) / 360;
+  gh.fillStyle = "#020617"; gh.fillRect(0, 0, W, H);
+  if (!pix565) return;
+  const all = new Uint32Array(360), red = new Uint32Array(360);
+  for (let i = 0; i < pix565.length; i++) { const h = hueOf(pix565[i]); if (h < 0) continue; all[h]++; if (inTh(pix565[i])) red[h]++; }
+  let mx = 1; for (let h = 0; h < 360; h++) mx = Math.max(mx, all[h]);
+  const sc = c => Math.sqrt(c / mx) * (plotH - 30), base = 30 + plotH;
+  for (const t of tags) if (t.pos && t.hue) {
+    gh.fillStyle = "rgba(255,255,255,0.10)"; const [a, b] = t.hue;
+    if (a <= b) gh.fillRect(pad + a * bw, 30, (b - a + 1) * bw, plotH);
+    else { gh.fillRect(pad + a * bw, 30, (360 - a) * bw, plotH); gh.fillRect(pad, 30, (b + 1) * bw, plotH); }
+  }
+  for (let h = 0; h < 360; h++) {
+    const ha = sc(all[h]), hr = sc(red[h]);
+    gh.fillStyle = "#475569"; gh.fillRect(pad + h * bw, base - ha, Math.ceil(bw), ha);
+    gh.fillStyle = "#FF5A4E"; gh.fillRect(pad + h * bw, base - hr, Math.ceil(bw), hr);
+  }
+  for (let h = 0; h < 360; h++) { gh.fillStyle = `hsl(${h},85%,52%)`; gh.fillRect(pad + h * bw, base + 8, Math.ceil(bw), 12); }
+  gh.fillStyle = "#94A3B8"; gh.font = "500 15px 'Fira Code', Consolas, monospace";
+  for (const h of [0, 60, 120, 180, 240, 300, 359]) gh.fillText(h + "°", pad + h * bw - 6, base + 40);
+  gh.fillStyle = "#F8FAFC"; gh.font = "16px 'Fira Sans', 'Microsoft JhengHei UI', sans-serif";
+  gh.fillText("灰色＝整個畫面　紅色＝被判定是紅色的像素　淡色區間＝你框的紅色樣本", pad, 22);
+}
+const cvHue = $("cvHue"), gh = cvHue.getContext("2d");
+
+for (const t of document.querySelectorAll(".tab")) t.onclick = () => {
+  view = t.dataset.view;
+  for (const u of document.querySelectorAll(".tab")) u.setAttribute("aria-selected", String(u === t));
+  $("finder").classList.toggle("hue", view === "hue");
+  render();
+};
+
+let tags = [], tagPos = true, dragA = null, dragB = null;
+function setMode(pos) { tagPos = pos; $("modePos").setAttribute("aria-pressed", String(pos)); $("modeNeg").setAttribute("aria-pressed", String(!pos)); }
+$("modePos").onclick = () => setMode(true);
+$("modeNeg").onclick = () => setMode(false);
+function canvasPt(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: Math.max(0, Math.min(IMG_W - 1, Math.round((e.clientX - r.left) / r.width * IMG_W))),
+           y: Math.max(0, Math.min(IMG_H - 1, Math.round((e.clientY - r.top) / r.height * IMG_H))) };
+}
+cv.addEventListener("pointerdown", e => { if (!frameBitmap) return; dragA = canvasPt(e); dragB = dragA; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e => { if (dragA) { dragB = canvasPt(e); render(); } });
+cv.addEventListener("pointerup", () => {
+  if (!dragA) return;
+  const x0 = Math.min(dragA.x, dragB.x), x1 = Math.max(dragA.x, dragB.x);
+  const y0 = Math.min(dragA.y, dragB.y), y1 = Math.max(dragA.y, dragB.y);
+  dragA = dragB = null;
+  if (x1 - x0 < 3 || y1 - y0 < 3 || !pix565) { render(); return; }
+  const t = { pos: tagPos, x0, y0, x1, y1, L: [], A: [], B: [], hue: null }, hues = [];
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const v = pix565[y * IMG_W + x];
+    t.L.push(LUT_L[v]); t.A.push(LUT_A[v]); t.B.push(LUT_B[v]);
+    const h = hueOf(v); if (h >= 0) hues.push(h);
+  }
+  if (hues.length) {
+    const sh = hues.map(h => (h + 180) % 360).sort((a, b) => a - b);
+    t.hue = [(sh[Math.floor(sh.length * 0.05)] + 180) % 360, (sh[Math.floor(sh.length * 0.95)] + 180) % 360];
+  }
+  tags.push(t);
+  recompute();
+});
+$("tagUndo").onclick = () => { tags.pop(); recompute(); };
+$("tagClear").onclick = () => { tags = []; recompute(); };
+
+function pct(arr, p) { const s = [...arr].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.max(0, Math.floor(s.length * p)))]; }
+function recompute() {
+  const list = $("tagList"); list.textContent = "";
+  if (!tags.length) list.innerHTML = '<span class="chip empty">還沒有框選</span>';
+  tags.forEach((t, i) => { const c = document.createElement("span"); c.className = "chip" + (t.pos ? " pos" : ""); c.textContent = `${i + 1}　${t.pos ? "紅色" : "不是紅色"}`; list.append(c); });
+  const pos = tags.filter(t => t.pos), neg = tags.filter(t => !t.pos), res = $("tagResult");
+  $("step1").classList.toggle("done", pos.length > 0);
+  if (!pos.length) { res.hidden = !tags.length; res.className = "result"; res.textContent = "至少要框一個紅色的東西，才會開始計算。"; render(); return; }
+  const m = +$("tagMargin").value, tr = +$("tagTrim").value / 100;
+  const S = { L: [], A: [], B: [] }, N = { L: [], A: [], B: [] };
+  for (const t of pos) for (const k of "LAB") S[k].push(...t[k]);
+  for (const t of neg) for (const k of "LAB") N[k].push(...t[k]);
+  const cL = v => Math.max(0, Math.min(100, v)), cAB = v => Math.max(-128, Math.min(127, v));
+  let th = { L1: cL(pct(S.L, tr) - m), L2: cL(pct(S.L, 1 - tr) + m), A1: cAB(pct(S.A, tr) - m), A2: cAB(pct(S.A, 1 - tr) + m), B1: cAB(pct(S.B, tr) - m), B2: cAB(pct(S.B, 1 - tr) + m) };
+  const nP = S.L.length, nN = N.L.length;
+  const inside = (X, i, t) => X.L[i] >= t.L1 && X.L[i] <= t.L2 && X.A[i] >= t.A1 && X.A[i] <= t.A2 && X.B[i] >= t.B1 && X.B[i] <= t.B2;
+  const count = (X, n, t) => { let c = 0; for (let i = 0; i < n; i++) if (inside(X, i, t)) c++; return c; };
+  let keepP = count(S, nP, th), keepN = count(N, nN, th);
+  for (let it = 0; it < 200 && nN && keepN > nN * 0.02; it++) {
+    let best = null;
+    for (const [k, d] of [["L1", 1], ["L2", -1], ["A1", 1], ["A2", -1], ["B1", 1], ["B2", -1]]) {
+      const t2 = { ...th, [k]: th[k] + d * 2 };
+      if (t2.L1 > t2.L2 || t2.A1 > t2.A2 || t2.B1 > t2.B2) continue;
+      const kp = count(S, nP, t2), kn = count(N, nN, t2);
+      const score = (keepN - kn) / Math.max(1, nN) - 1.5 * (keepP - kp) / Math.max(1, nP);
+      if (!best || score > best.score) best = { t2, kp, kn, score };
+    }
+    if (!best || best.kn === keepN) break;
+    th = best.t2; keepP = best.kp; keepN = best.kn;
+  }
+  Object.assign(TH, th); for (const k in TH) setSlider(k, TH[k]);
+  camSendTh();
+  const bad = nN && keepN > nN * 0.05;
+  res.hidden = false; res.className = "result" + (bad ? " warn" : "");
+  res.innerHTML = `紅色抓到 <b>${(100 * keepP / nP).toFixed(0)}%</b>` +
+    (nN ? `　誤認的還剩 <b>${(100 * keepN / nN).toFixed(0)}%</b>` : "") +
+    (bad ? "<br>紅色和誤認的顏色太接近。換個角度或光線，多框幾個紅色樣本。" : "　已送到相機，切到「黑白判定」可以檢查。");
+  render();
+}
+recompute();
+
+$("btnStart").onclick = () => r4Send("START");
+$("btnStop").onclick = () => r4Send("STOP");
+$("btnGrip1").onclick = () => r4Send("GRIP 1");
+$("btnGrip0").onclick = () => r4Send("GRIP 0");
+$("btnRelease").onclick = () => r4Send("RELEASE");
+$("btnFactory").onclick = () => { if (confirm("R4 的參數要恢復成程式預設值嗎？（重開機後生效）")) r4Send("FACTORY"); };
+$("btnHere").onclick = async () => {
+  const c = current();
+  if (!c || !c.found) { toast("現在沒看到紅色的東西，先把它放到相機前面"); return; }
+  if (!st || st.r4.state !== "ready") { toast("要接上 R4 才能設定夾取點"); return; }
+  const w = Math.max(1, Math.round(c.w * 0.95)), b = Math.min(241, c.bottom);
+  P.GRAB_W = w; P.GRAB_BOTTOM_Y = b; setSlider("GRAB_W", w); setSlider("GRAB_BOTTOM_Y", b);
+  await r4Send(`SET GRAB_W ${w}`); await r4Send(`SET GRAB_BOTTOM_Y ${b}`);
+  $("step2").classList.add("done");
+  toast(`夾取點已設定：寬度 ${w}、下緣 ${b}`);
+};
+$("btnSave").onclick = async () => {
+  const r4ok = st && st.r4.state === "ready", camok = st && st.cam.state === "ready";
+  if (!r4ok && !camok) { toast("R4 和相機都沒有接上，沒辦法儲存"); return; }
+  if (camok) await camSend("SAVE");
+  if (r4ok) await r4Send("SAVE");
+  if (r4ok && camok) $("step3").classList.add("done");
+  else toast(r4ok ? "R4 已儲存；相機沒接上，紅色設定沒有存" : "相機已儲存；R4 沒接上，夾取點沒有存");
+};
+$("btnExport").onclick = () => {
+  const lines = ["// ---- r4_red_grabber.ino ----"];
+  for (const [k] of R4_PARAMS) if (P[k] != null) lines.push(`${k} = ${P[k]};`);
+  lines.push("", "# ---- openmv/main.py ----", `RED_TH = (${TH.L1}, ${TH.L2}, ${TH.A1}, ${TH.A2}, ${TH.B1}, ${TH.B2})`);
+  $("export").value = lines.join("\n");
+};
+$("btnCopy").onclick = () => { navigator.clipboard.writeText($("export").value); toast("已複製"); };
+
+render();
+poll();
+frameLoop();
+</script>
+</body>
+</html>
